@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#14213d">
+<title>KasCicil V2 — Kredit Tanpa Bunga</title>
+<style>
+:root{--navy:#14213d;--blue:#2563eb;--bg:#f3f6fb;--ink:#172033;--muted:#687386;--line:#e4e9f1;--green:#16834a;--red:#c0392b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink)}
+header{background:var(--navy);color:#fff;padding:20px 16px 18px}header h1{margin:0;font-size:22px}header p{margin:4px 0 0;color:#cbd5e1;font-size:13px}
+main{max-width:850px;margin:auto;padding:14px 12px 90px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.stat,.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:19px;margin-top:5px;overflow-wrap:anywhere}
+nav{display:flex;gap:7px;overflow:auto;padding:4px 0 12px}nav button{white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 13px;color:var(--ink)}nav button.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+h2{font-size:18px;margin:2px 0 12px}.panel{margin-bottom:12px}.field{margin:10px 0}.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #d5dce7;border-radius:9px;font:inherit;background:#fff;color:var(--ink)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{border:0;border-radius:9px;padding:11px 14px;background:var(--blue);color:#fff;font-weight:650;font:inherit}.btn.secondary{background:#e9eef7;color:var(--navy)}.btn.danger{background:#fff0ee;color:var(--red)}.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.item{border:1px solid var(--line);border-radius:11px;padding:12px;margin:9px 0;background:#fff}.itemtop{display:flex;justify-content:space-between;gap:8px}.item strong{display:block}.muted{color:var(--muted);font-size:13px}.amount{font-weight:750}.pill{font-size:11px;padding:4px 8px;border-radius:99px;background:#e8f6ee;color:var(--green);height:max-content}.pill.red{background:#fff0ee;color:var(--red)}
+.empty{padding:20px;text-align:center;color:var(--muted)}.hidden{display:none!important}.notice{font-size:12px;color:var(--muted);line-height:1.5}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line)}th{color:var(--muted)}
+@media(min-width:650px){.stats{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header><h1>KasCicil V2</h1><p>Kredit tanpa bunga · Pembayaran fleksibel · Tenor bebas</p></header>
+<main>
+<section class="stats">
+ <div class="stat"><small>Total nasabah</small><strong id="sCustomers">0</strong></div>
+ <div class="stat"><small>Total pinjaman</small><strong id="sLoans">Rp0</strong></div>
+ <div class="stat"><small>Total sudah dibayar</small><strong id="sPaid">Rp0</strong></div>
+ <div class="stat"><small>Sisa tagihan</small><strong id="sRemain">Rp0</strong></div>
+</section>
+<nav id="tabs">
+ <button class="active" data-tab="home">Ringkasan</button><button data-tab="customers">Nasabah</button><button data-tab="loans">Pinjaman</button><button data-tab="payments">Bayar cicilan</button><button data-tab="reports">Laporan & backup</button>
+</nav>
+<section id="home" class="tab">
+ <div class="panel"><h2>Ringkasan usaha · Tanpa bunga</h2><div id="homeSummary" class="muted">Belum ada data.</div></div>
+ <div class="panel"><h2>Pinjaman berjalan</h2><div id="activeLoans"></div></div>
+</section>
+<section id="customers" class="tab hidden">
+ <div class="panel"><h2>Tambah nasabah</h2>
+  <form id="customerForm">
+   <div class="field"><label>Nama lengkap *</label><input id="cName" required placeholder="Nama nasabah"></div>
+   <div class="grid2"><div class="field"><label>Nomor HP</label><input id="cPhone" inputmode="tel" placeholder="08xxxxxxxxxx"></div><div class="field"><label>Nomor identitas (opsional)</label><input id="cIdentity" placeholder="NIK / nomor lain"></div></div>
+   <div class="field"><label>Alamat</label><textarea id="cAddress" rows="2" placeholder="Alamat nasabah"></textarea></div>
+   <button class="btn">Simpan nasabah</button>
+  </form></div>
+ <div class="panel"><h2>Daftar nasabah</h2><input id="customerSearch" placeholder="Cari nama / nomor HP..."><div id="customerList"></div></div>
+</section>
+<section id="loans" class="tab hidden">
+ <div class="panel"><h2>Catat pinjaman baru</h2>
+  <form id="loanForm">
+   <div class="field"><label>Nasabah *</label><select id="lCustomer" required><option value="">Pilih nasabah</option></select></div>
+   <div class="grid2"><div class="field"><label>Tanggal pinjaman</label><input id="lDate" type="date" required></div><div class="field"><label>Jatuh tempo akhir</label><input id="lDue" type="date"></div></div>
+   <div class="field"><label>Jumlah pinjaman (Rp) *</label><input id="lPrincipal" type="number" min="1" required placeholder="Contoh 1000000"></div>
+   <div class="field"><label>Sistem pembayaran</label><input value="Fleksibel — nasabah boleh membayar kapan saja dan berapa saja" disabled></div>
+   <div class="field"><label>Bunga</label><input value="0% — tanpa bunga" disabled></div>
+   <div class="field"><label>Catatan</label><input id="lNote" placeholder="Catatan pinjaman (opsional)"></div>
+   <p class="notice">Tanpa bunga: total kewajiban nasabah sama dengan jumlah pinjaman. Pembayaran dapat dicatat kapan saja dan dengan nominal berapa saja, selama tidak melebihi sisa pinjaman. Tenor/jatuh tempo dapat dikosongkan atau diisi sesuai kesepakatan.</p>
+   <button class="btn">Simpan pinjaman</button>
+  </form></div>
+ <div class="panel"><h2>Daftar pinjaman</h2><div id="loanList"></div></div>
+</section>
+<section id="payments" class="tab hidden">
+ <div class="panel"><h2>Catat pembayaran fleksibel</h2><p class="notice">Tidak ada jadwal cicilan wajib di aplikasi. Catat setiap pembayaran saat diterima.</p>
+  <form id="paymentForm">
+   <div class="field"><label>Pilih pinjaman *</label><select id="pLoan" required><option value="">Pilih pinjaman aktif</option></select></div>
+   <div class="grid2"><div class="field"><label>Tanggal bayar</label><input id="pDate" type="date" required></div><div class="field"><label>Jumlah dibayar (Rp) *</label><input id="pAmount" type="number" min="1" required placeholder="Jumlah pembayaran"></div></div>
+   <div class="field"><label>Catatan / metode pembayaran</label><input id="pNote" placeholder="Tunai / transfer / catatan"></div>
+   <div id="paymentBalance" class="notice"></div>
+   <button class="btn">Simpan pembayaran</button>
+  </form></div>
+ <div class="panel"><h2>Riwayat pembayaran</h2><div id="paymentList"></div></div>
+</section>
+<section id="reports" class="tab hidden">
+ <div class="panel"><h2>Laporan usaha · Bunga 0%</h2><div id="reportSummary"></div><div class="btnrow"><button class="btn secondary" id="exportCsv">Unduh laporan CSV</button><button class="btn secondary" id="backup">Backup data JSON</button><label class="btn secondary" for="restoreFile">Pulihkan backup</label><input id="restoreFile" type="file" accept="application/json" class="hidden"></div></div>
+ <div class="panel"><h2>Pengingat penting</h2><p class="notice">Versi 2 memakai aturan bunga 0% dan pembayaran fleksibel. Data disimpan di penyimpanan browser pada perangkat ini. Hapus data browser atau ganti perangkat dapat menghilangkan data. Lakukan backup secara rutin dan simpan file backup di tempat aman. Aplikasi ini belum memiliki sinkronisasi antarperangkat, login, atau enkripsi khusus.</p></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const rupiah=n=>'Rp'+Number(n||0).toLocaleString('id-ID');
+const today=()=>new Date().toISOString().slice(0,10);
+const APP_VERSION='2.0';
+let db={customers:[],loans:[],payments:[]};
+try{db=JSON.parse(localStorage.getItem('kascicil_db_v1'))||db}catch(e){}
+const save=()=>{localStorage.setItem('kascicil_db_v1',JSON.stringify(db));render()};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const paidFor=id=>db.payments.filter(p=>p.loanId===id).reduce((s,p)=>s+Number(p.amount),0);
+const remain=l=>Math.max(0,Number(l.total)-paidFor(l.id));
+const customer=id=>db.customers.find(c=>c.id===id);
+function render(){
+ $('sCustomers').textContent=db.customers.length;
+ $('sLoans').textContent=rupiah(db.loans.reduce((s,l)=>s+Number(l.principal),0));
+ $('sPaid').textContent=rupiah(db.payments.reduce((s,p)=>s+Number(p.amount),0));
+ $('sRemain').textContent=rupiah(db.loans.reduce((s,l)=>s+remain(l),0));
+ $('homeSummary').innerHTML=`<p>Total kontrak pinjaman: <b>${db.loans.length}</b></p><p>Pinjaman lunas: <b>${db.loans.filter(l=>remain(l)===0).length}</b></p><p>Pinjaman masih berjalan: <b>${db.loans.filter(l=>remain(l)>0).length}</b></p><p>Keuntungan bunga: <b>${rupiah(0)}</b></p>`;
+ $('activeLoans').innerHTML=db.loans.filter(l=>remain(l)>0).slice().reverse().slice(0,5).map(loanCard).join('')||'<div class="empty">Belum ada pinjaman berjalan.</div>';
+ $('customerList').innerHTML=db.customers.slice().reverse().map(c=>`<div class="item"><div class="itemtop"><div><strong>${esc(c.name)}</strong><div class="muted">${esc(c.phone||'-')} · ${esc(c.address||'-')}</div><div class="muted">Pinjaman: ${db.loans.filter(l=>l.customerId===c.id).length}</div></div><button class="btn danger" onclick="delCustomer('${c.id}')">Hapus</button></div></div>`).join('')||'<div class="empty">Belum ada nasabah.</div>';
+ $('lCustomer').innerHTML='<option value="">Pilih nasabah</option>'+db.customers.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
+ $('loanList').innerHTML=db.loans.slice().reverse().map(loanCard).join('')||'<div class="empty">Belum ada pinjaman.</div>';
+ $('pLoan').innerHTML='<option value="">Pilih pinjaman aktif</option>'+db.loans.filter(l=>remain(l)>0).map(l=>`<option value="${l.id}">${esc(customer(l.customerId)?.name||'Nasabah')} — sisa ${rupiah(remain(l))}</option>`).join('');
+ $('paymentList').innerHTML=db.payments.slice().reverse().map(p=>{let l=db.loans.find(x=>x.id===p.loanId);return `<div class="item"><strong>${esc(customer(l?.customerId)?.name||'Nasabah tidak ditemukan')}</strong><div class="muted">${esc(p.date)} · ${esc(p.note||'Pembayaran')}</div><div class="amount">${rupiah(p.amount)}</div></div>`}).join('')||'<div class="empty">Belum ada pembayaran.</div>';
+ $('reportSummary').innerHTML=`<p>Pokok pinjaman diberikan: <b>${rupiah(db.loans.reduce((s,l)=>s+Number(l.principal),0))}</b></p><p>Total tagihan kontrak: <b>${rupiah(db.loans.reduce((s,l)=>s+Number(l.total),0))}</b></p><p>Total pembayaran diterima: <b>${rupiah(db.payments.reduce((s,p)=>s+Number(p.amount),0))}</b></p><p>Total sisa tagihan: <b>${rupiah(db.loans.reduce((s,l)=>s+remain(l),0))}</b></p><p>Total bunga: <b>${rupiah(0)}</b></p>`;
+}
+function loanCard(l){let c=customer(l.customerId),r=remain(l),p=paidFor(l.id);return `<div class="item"><div class="itemtop"><div><strong>${esc(c?.name||'Nasabah tidak ditemukan')}</strong><div class="muted">${esc(l.date)} · ${esc(l.period)}${l.due?' · Jatuh tempo '+esc(l.due):''}</div></div><span class="pill ${r===0?'':'red'}">${r===0?'Lunas':'Berjalan'}</span></div><div class="grid2" style="margin-top:10px"><div><div class="muted">Pokok pinjaman</div><b>${rupiah(l.principal)}</b></div><div><div class="muted">Total tagihan</div><b>${rupiah(l.total)}</b></div><div><div class="muted">Sudah dibayar</div><b>${rupiah(p)}</b></div><div><div class="muted">Sisa</div><b>${rupiah(r)}</b></div></div>${l.installment?`<div class="muted" style="margin-top:7px">Rencana cicilan: ${rupiah(l.installment)} / ${esc(l.period)}</div>`:''}${l.note?`<div class="muted">${esc(l.note)}</div>`:''}<div class="btnrow"><button class="btn danger" onclick="delLoan('${l.id}')">Hapus pinjaman</button></div></div>`}
+$('customerForm').addEventListener('submit',e=>{e.preventDefault();db.customers.push({id:crypto.randomUUID(),name:$('cName').value.trim(),phone:$('cPhone').value.trim(),identity:$('cIdentity').value.trim(),address:$('cAddress').value.trim()});e.target.reset();save()});
+$('loanForm').addEventListener('submit',e=>{e.preventDefault();let principal=Number($('lPrincipal').value),total=principal;db.loans.push({id:crypto.randomUUID(),customerId:$('lCustomer').value,date:$('lDate').value,due:$('lDue').value,principal,total,installment:0,period:'Fleksibel',note:$('lNote').value.trim()});e.target.reset();$('lDate').value=today();save()});
+$('paymentForm').addEventListener('submit',e=>{e.preventDefault();let id=$('pLoan').value,l=db.loans.find(x=>x.id===id),amount=Number($('pAmount').value);if(!l)return;if(amount>remain(l)){alert('Jumlah pembayaran melebihi sisa tagihan ('+rupiah(remain(l))+').');return}db.payments.push({id:crypto.randomUUID(),loanId:id,date:$('pDate').value,amount,note:$('pNote').value.trim()});e.target.reset();$('pDate').value=today();save()});
+$('pLoan').addEventListener('change',()=>{let l=db.loans.find(x=>x.id===$('pLoan').value);$('paymentBalance').textContent=l?'Sisa tagihan saat ini: '+rupiah(remain(l)):''});
+function delCustomer(id){if(db.loans.some(l=>l.customerId===id)){alert('Nasabah masih memiliki riwayat pinjaman. Hapus/selesaikan pinjamannya dahulu.');return}if(confirm('Hapus data nasabah ini?')){db.customers=db.customers.filter(c=>c.id!==id);save()}}
+function delLoan(id){if(db.payments.some(p=>p.loanId===id)){alert('Pinjaman memiliki riwayat pembayaran dan tidak dapat dihapus agar catatan tetap utuh.');return}if(confirm('Hapus pinjaman ini?')){db.loans=db.loans.filter(l=>l.id!==id);save()}}
+$('customerSearch').addEventListener('input',()=>{let q=$('customerSearch').value.toLowerCase();document.querySelectorAll('#customerList .item').forEach(el=>el.style.display=el.textContent.toLowerCase().includes(q)?'':'none')});
+$('exportCsv').onclick=()=>{let rows=[['Nasabah','Tanggal','Pokok','Total tagihan','Dibayar','Sisa','Status'],...db.loans.map(l=>[customer(l.customerId)?.name||'',l.date,l.principal,l.total,paidFor(l.id),remain(l),remain(l)===0?'Lunas':'Berjalan'])];let csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');download(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),'laporan-kascicil.csv')};
+$('backup').onclick=()=>download(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),'backup-kascicil.json');
+$('restoreFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());if(!Array.isArray(d.customers)||!Array.isArray(d.loans)||!Array.isArray(d.payments))throw Error();if(confirm('Pulihkan backup? Data saat ini akan diganti.')){db=d;save();alert('Backup berhasil dipulihkan.')}}catch(_){alert('File backup tidak valid.')}e.target.value=''};
+function download(blob,name){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();URL.revokeObjectURL(a.href)}
+$('tabs').addEventListener('click',e=>{let b=e.target.closest('button[data-tab]');if(!b)return;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('hidden',x.id!==b.dataset.tab));render()});
+$('lDate').value=today();$('pDate').value=today();render();
+</script>
+</body></html>
